@@ -19,7 +19,13 @@ def main() -> int:
         print(f"error: source file missing: {source}", file=sys.stderr)
         return 1
 
-    text = source.read_text(encoding="utf-8")
+    # Fail cleanly (no traceback) if entry.txt is unreadable or not
+    # valid UTF-8, so the gate verdict is always a clear error line.
+    try:
+        text = source.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"error: cannot read entry.txt as UTF-8: {exc}", file=sys.stderr)
+        return 1
     line = text.strip()
     if not line:
         print("error: entry.txt is empty or only whitespace", file=sys.stderr)
